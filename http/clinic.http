@@ -1,0 +1,52 @@
+### Log in as the bootstrap admin
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "admin", "password": "admin12345"}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### Add a doctor with a weekly schedule
+POST http://localhost:8080/api/doctors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Dr. Gulnora Karimova",
+  "specialty": "Cardiologist",
+  "room": "204",
+  "consultationFee": 180000,
+  "schedule": [
+    {"dayOfWeek": "MONDAY", "start": "09:00", "end": "13:00", "slotMinutes": 30},
+    {"dayOfWeek": "WEDNESDAY", "start": "14:00", "end": "18:00", "slotMinutes": 30}
+  ]
+}
+
+### Register a patient
+POST http://localhost:8080/api/patients
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"fullName": "Aziza Rahimova", "phone": "+998901234567", "birthDate": "1991-05-14"}
+
+### Free slots for a day
+GET http://localhost:8080/api/doctors/1/slots?date=2030-03-04
+Authorization: Bearer {{token}}
+
+### Book
+POST http://localhost:8080/api/appointments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"doctorId": 1, "patientId": 1, "startAt": "2030-03-04T09:30", "reason": "Chest pain on exercise"}
+
+### Check in, then complete (raises an invoice)
+PATCH http://localhost:8080/api/appointments/1/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"status": "CHECKED_IN"}
+
+### Daily report
+GET http://localhost:8080/api/reports/daily?date=2030-03-04
+Authorization: Bearer {{token}}
